@@ -1,8 +1,8 @@
 # The Daily Globe — 6 December 2026
 
-[![Make.fun Rank](https://img.shields.io/endpoint?url=https://make.fun/api/shields/rank/wx123ai/news-image-20261206)](https://make.fun/s/wx123ai/news-image-20261206)
-[![Make.fun Reward](https://img.shields.io/endpoint?url=https://make.fun/api/shields/reward/wx123ai/news-image-20261206)](https://make.fun/s/wx123ai/news-image-20261206)
-[![Make.fun Bounty](https://img.shields.io/endpoint?url=https://make.fun/api/shields/bounty/wx123ai/news-image-20261206)](https://make.fun/bounty/news-image-20261206)
+[![make.fun · news-image-20261206](https://make.fun/badge/news-image-20261206.svg)](https://make.fun/bounty/news-image-20261206?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261206)
+[![rank](https://make.fun/badge/news-image-20261206/wx123ai/news-image-20261206/rank.svg)](https://make.fun/bounty/news-image-20261206/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261206)
+[![reward](https://make.fun/badge/news-image-20261206/wx123ai/news-image-20261206/reward.svg)](https://make.fun/bounty/news-image-20261206?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261206)
 
 A single newspaper front page that sums up the world news of Sunday,
 6 December 2026. The front page leads with the F-16 that went down
