@@ -1,49 +1,56 @@
 #!/usr/bin/env python3
-"""Entry program for the Dec 6 2026 news-image bounty.
+"""Copy the finished front page into the grader's output directory.
 
-Copies the pre-rendered entry.png (built by render.py) to the output
-directory the grader names. Standard library only, no network, no
-clock, no randomness: two runs write byte-identical output.
+Reads entry.png next to this file, checks it is a PNG of exactly
+1024x1024 under the 1 MiB cap, and writes it to
+$MAKEFUN_OUTPUT_DIR/entry.png (default /output). Standard library
+only: no network, no clock, no randomness, so two runs are identical.
 """
 import hashlib
 import os
-import shutil
 import struct
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "entry.png"
-MAX_BYTES = 1_048_576
-PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
-JPEG_MAGIC = b"\xff\xd8\xff"
+LIMIT = 1_048_576
+WANT = (1024, 1024)
 
 
-def main() -> int:
+def fail(msg):
+    print(f"entry.png: {msg}", file=sys.stderr)
+    return 1
+
+
+def png_size(data):
+    """Return (width, height) from a PNG's IHDR chunk."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return struct.unpack(">II", data[16:24])
+
+
+def main():
+    try:
+        data = SRC.read_bytes()
+    except OSError as exc:
+        return fail(f"cannot read {SRC}: {exc}")
+    if len(data) > LIMIT:
+        return fail(f"{len(data)} bytes, over the 1 MiB cap")
+    size = png_size(data)
+    if size is None:
+        return fail("not a PNG by its first bytes")
+    if size != WANT:
+        return fail(f"is {size[0]}x{size[1]}, expected 1024x1024")
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    data = SRC.read_bytes()
-    if len(data) > MAX_BYTES:
-        print(f"entry.png is {len(data)} bytes, over the 1 MiB limit", file=sys.stderr)
-        return 1
-    if not (data.startswith(PNG_MAGIC) or data.startswith(JPEG_MAGIC)):
-        print("entry.png is neither PNG nor JPEG by its first bytes", file=sys.stderr)
-        return 1
-    if data.startswith(PNG_MAGIC):
-        # IHDR: width and height are the first 8 bytes after the 8-byte
-        # signature and 8-byte chunk header; must be exactly 1024x1024.
-        w, h = struct.unpack(">II", data[16:24])
-        if (w, h) != (1024, 1024):
-            print(f"entry.png is {w}x{h}, expected 1024x1024", file=sys.stderr)
-            return 1
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / "entry.png"
-    shutil.copyfile(SRC, out)
-    written = out.read_bytes()
-    if written != data:
-        print("output differs from entry.png after copy", file=sys.stderr)
-        return 1
-    print(f"wrote {out} ({len(written)} bytes, "
-          f"sha256 {hashlib.sha256(written).hexdigest()})")
+    target = out_dir / "entry.png"
+    target.write_bytes(data)
+    if target.read_bytes() != data:
+        return fail("written bytes differ from entry.png")
+    digest = hashlib.sha256(data).hexdigest()
+    print(f"wrote {target} ({len(data)} bytes, {size[0]}x{size[1]}, "
+          f"sha256 {digest})")
     return 0
 
 

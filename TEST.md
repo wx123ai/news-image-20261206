@@ -1,48 +1,59 @@
-# TEST.md — how this entry was checked
+# How this entry was checked
 
-Environment: Python 3.12.3, Pillow installed for `render.py` only.
-`main.py` uses the standard library alone and makes no network calls.
+Everything below runs on the local machine with Python 3.12 and
+Pillow. The entry program itself never touches the network.
 
-## 1. Render
+## Compile both files
+
+```bash
+python3 -m py_compile main.py render.py
+```
+
+This has to finish silently, with no errors.
+
+## Render twice, compare hashes
 
 ```bash
 python3 render.py
-# saved entry.png (1024, 1024)
+sha256sum entry.png
+cp entry.png /tmp/first.png
+python3 render.py
+sha256sum entry.png
+cmp /tmp/first.png entry.png
 ```
 
-`entry.png` is 1024×1024 PNG, 131,988 bytes (limit 1 MiB),
-SHA-256 `b26169c25bf97bf6584629938374172a23b13aa59456176be2c1f621d021814c`.
+The two hashes must be identical and `cmp` must stay quiet.
+`render.py` draws from fixed inputs only — no clock, no random
+numbers, no downloads — so the same source always yields the same
+pixels.
 
-## 2. Entry program, twice, byte-identical
+## Copy twice, compare bytes
 
 ```bash
-MAKEFUN_OUTPUT_DIR=out1 python3 main.py
-# wrote out1/entry.png (131988 bytes, sha256 b26169c2...)
-
-MAKEFUN_OUTPUT_DIR=out2 python3 main.py
-# wrote out2/entry.png (131988 bytes, sha256 b26169c2...)
-
-cmp out1/entry.png out2/entry.png   # BYTE-IDENTICAL
-cmp out1/entry.png entry.png        # MATCHES-REPO
+MAKEFUN_OUTPUT_DIR=/tmp/out1 python3 main.py
+MAKEFUN_OUTPUT_DIR=/tmp/out2 python3 main.py
+cmp /tmp/out1/entry.png /tmp/out2/entry.png
+cmp /tmp/out1/entry.png entry.png
 ```
 
-## 3. Size / format gates (in `main.py` itself)
+Both copies must be byte-identical to each other and to the
+repository's `entry.png`. `main.py` additionally rejects any file
+that is not a PNG, is not exactly 1024x1024, or is over 1 MiB,
+and it re-reads what it wrote to confirm the copy.
 
-- PNG magic bytes checked before copying.
-- File over 1 MiB is refused (entry.png is 131,988 bytes).
-- Copy is verified byte-for-byte after writing; a mismatch fails.
+## Check the image itself
 
-## 4. Visual check
+```bash
+python3 -c "from PIL import Image; im = Image.open('entry.png'); print(im.size, im.format)"
+ls -l entry.png
+```
 
-The rendered page was read as an image: masthead, date, ticker,
-lead story with illustration, six cards (2 rows × 3), "Also today"
-(3 items), footer — all legible, no clipped or overlapping text.
-An earlier draft had the lead deck running into the card row; the
-headline and deck were shortened and the page re-rendered and
-re-checked before committing.
+Expected result: `(1024, 1024) PNG`, far below the 1 MiB cap.
 
-## 5. Determinism
+## Look at the page
 
-`render.py` uses no clock, no randomness and no network; the same
-source always produces the same `entry.png`. `main.py` only copies
-bytes, so two runs are identical.
+Open `entry.png` and check by eye: masthead and date clear, ticker
+on a single line, lead headline and deck clear of the illustration,
+six cards in two rows of three with no text running past its column,
+three items in the "Also today" strip, footer legible, nothing
+clipped and nothing overlapping.

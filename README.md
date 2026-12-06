@@ -4,23 +4,29 @@
 [![Make.fun Reward](https://img.shields.io/endpoint?url=https://make.fun/api/shields/reward/wx123ai/news-image-20261206)](https://make.fun/s/wx123ai/news-image-20261206)
 [![Make.fun Bounty](https://img.shields.io/endpoint?url=https://make.fun/api/shields/bounty/wx123ai/news-image-20261206)](https://make.fun/bounty/news-image-20261206)
 
-A one-page newspaper front page — *The Daily Globe* — summarising the
-world news of Sunday, 6 December 2026 in a single image. The lead
-story is the F-16 that went down near the Strait of Hormuz and the
-unmanned boat that picked the pilot up; below it, six more stories
-(Riyadh, Reko Diq, Fujian, Trump at the Reagan Library, an ICE
-shooting in Texas, Gaza flooding) and three more in "Also today".
+A single newspaper front page that sums up the world news of Sunday,
+6 December 2026. The front page leads with the F-16 that went down
+near the Strait of Hormuz and the unmanned boat that rescued its
+pilot, then covers six more stories — Riyadh, the Reko Diq mine, the
+Fujian tunnel fire, Trump at the Reagan Library, an ICE shooting in
+Texas, Gaza flooding — plus three shorter items under "Also today".
+Ten stories in all, each one checked against reporting from 6
+December 2026; every source is listed in `SOURCES.md`.
 
-The image is rendered by `render.py` (Pillow, build-time only) from
-ten verified stories; `main.py` (standard library only, no network)
-copies the finished `entry.png` to the output directory.
+## How it is built
 
-## Reproduce
+`render.py` draws the page with Pillow (build time only) and writes
+`entry.png` at 1024x1024. `main.py` needs only the standard library:
+it validates the PNG and copies it to the output directory the
+grader names. Nothing in the entry uses the network, the clock, or
+randomness.
+
+## Run it
 
 ```bash
-python3 render.py   # writes entry.png (1024x1024)
+python3 render.py   # draws entry.png (1024x1024)
 python3 main.py     # copies entry.png to /output/entry.png
 ```
 
-Two runs of `main.py` are byte-identical; see `TEST.md`.
-`SOURCES.md` lists the source URL for every story.
+Running either step twice gives byte-identical output; the checks are
+written up in `TEST.md`.
